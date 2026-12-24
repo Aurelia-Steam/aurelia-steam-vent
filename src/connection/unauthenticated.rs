@@ -1,7 +1,7 @@
 use super::Result;
 use super::raw::RawConnection;
 use crate::auth::{
-    AuthConfirmationHandler, ClientInfo, GuardDataStore, RefreshToken, RefreshTokenError,
+    AuthConfirmationHandler, ClientInfo, GuardDataStore, Os, RefreshToken, RefreshTokenError,
     begin_password_auth, perform_confirmation,
 };
 use crate::connection::ConnectionImpl;
@@ -156,6 +156,7 @@ impl UnAuthenticatedConnection {
             steam_id,
             tokens.refresh_token.as_ref(),
             logon_id,
+            client_info.os,
         )
         .await?;
         raw.session = session.session;
@@ -187,7 +188,15 @@ impl UnAuthenticatedConnection {
             return Err(RefreshTokenError::Expired.into());
         }
 
-        let session = login(&mut raw, None, token.subject, token.token(), logon_id).await?;
+        let session = login(
+            &mut raw,
+            None,
+            token.subject,
+            token.token(),
+            logon_id,
+            Os::default(),
+        )
+        .await?;
         raw.session = session.session;
         raw.setup_heartbeat(session.auth.steam_id);
         Ok(Connection::new(raw, session.auth))

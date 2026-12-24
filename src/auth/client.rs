@@ -40,9 +40,11 @@ impl Default for ClientInfo {
 #[derive(Debug, Clone, Copy, Default)]
 pub enum Os {
     Web,
+    #[cfg_attr(target_os = "linux", default)]
     Linux,
+    #[cfg_attr(target_os = "macos", default)]
     MacOs,
-    #[default]
+    #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), default)]
     Windows,
 }
 
@@ -106,7 +108,7 @@ impl From<ClientInfo> for RawClientInfo {
         RawClientInfo {
             platform_type: value.platform_type.value(),
             name: value.name,
-            os: value.os as i32,
+            os: value.os.into(),
             machine_id_value_bb3: value.machine_id.id.value_bb3,
             machine_id_value_ff2: value.machine_id.id.value_ff2,
             machine_id_value_3b3: value.machine_id.id.value_3b3,
@@ -120,7 +122,7 @@ impl From<RawClientInfo> for ClientInfo {
             platform_type: EAuthTokenPlatformType::from_i32(value.platform_type)
                 .unwrap_or_default(),
             name: value.name,
-            os: value.os.try_into().unwrap_or_default(),
+            os: os_from_saved(value.os),
             machine_id: MachineId {
                 id: MachineID {
                     value_bb3: value.machine_id_value_bb3,
@@ -129,6 +131,17 @@ impl From<RawClientInfo> for ClientInfo {
                 },
             },
         }
+    }
+}
+
+/// Older releases saved enum positions.
+fn os_from_saved(value: i32) -> Os {
+    match value {
+        1 => Os::Linux,
+        2 => Os::MacOs,
+        3 => Os::Windows,
+        // Legacy Web also saved 0.
+        code => code.try_into().unwrap_or_default(),
     }
 }
 
@@ -141,4 +154,35 @@ struct RawClientInfo {
     machine_id_value_bb3: [u8; 20],
     machine_id_value_ff2: [u8; 20],
     machine_id_value_3b3: [u8; 20],
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn load_os(saved: i32) -> i32 {
+        let mut raw = RawClientInfo::from(ClientInfo::default());
+        raw.os = saved;
+        ClientInfo::from(raw).os.into()
+    }
+
+    #[test]
+    fn os_survives_save_and_load() {
+        for os in [Os::Web, Os::Linux, Os::MacOs, Os::Windows] {
+            let info = ClientInfo {
+                os,
+                ..ClientInfo::default()
+            };
+            let raw = RawClientInfo::from(info);
+            assert_eq!(raw.os, i32::from(os));
+            assert_eq!(load_os(raw.os), i32::from(os));
+        }
+    }
+
+    #[test]
+    fn legacy_saved_os_still_loads() {
+        assert_eq!(load_os(1), i32::from(Os::Linux));
+        assert_eq!(load_os(2), i32::from(Os::MacOs));
+        assert_eq!(load_os(3), i32::from(Os::Windows));
+    }
 }
