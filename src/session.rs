@@ -1,4 +1,4 @@
-use crate::auth::{ConfirmationError, ConfirmationMethod, RefreshToken, RefreshTokenError};
+use crate::auth::{ConfirmationError, ConfirmationMethod, Os, RefreshToken, RefreshTokenError};
 use crate::connection::ConnectionImpl;
 use crate::connection::raw::RawConnection;
 use crate::eresult::EResult;
@@ -186,7 +186,7 @@ pub async fn anonymous(connection: &RawConnection, account_type: AccountType) ->
 
     let logon = CMsgClientLogon {
         protocol_version: Some(65580),
-        client_os_type: Some(203),
+        client_os_type: Some(i32::from(Os::default()).cast_unsigned()),
         anon_user_target_account_name: Some(String::from("anonymous")),
         account_name: Some(String::from("anonymous")),
         supports_rate_limit_response: Some(false),
@@ -234,7 +234,7 @@ fn logon_message(account: Option<&str>, refresh_token: &str, logon_id: u32) -> C
 
     CMsgClientLogon {
         protocol_version: Some(65580),
-        client_os_type: Some(203),
+        client_os_type: Some(i32::from(Os::default()).cast_unsigned()),
         account_name: account.map(String::from),
         supports_rate_limit_response: Some(false),
         obfuscated_private_ip: MessageField::some(ip),

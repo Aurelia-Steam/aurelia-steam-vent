@@ -40,9 +40,11 @@ impl Default for ClientInfo {
 #[derive(Debug, Clone, Copy, Default)]
 pub enum Os {
     Web,
+    #[cfg_attr(target_os = "linux", default)]
     Linux,
+    #[cfg_attr(target_os = "macos", default)]
     MacOs,
-    #[default]
+    #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), default)]
     Windows,
 }
 
