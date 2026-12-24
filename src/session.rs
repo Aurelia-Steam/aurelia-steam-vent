@@ -219,22 +219,28 @@ pub async fn login(
     steam_id: SteamID,
     refresh_token: &str,
     logon_id: u32,
+    os: Os,
 ) -> Result<Session> {
     let token = RefreshToken::new(refresh_token.to_string())?;
-    let logon = logon_message(account, refresh_token, logon_id);
+    let logon = logon_message(account, refresh_token, logon_id, os);
     send_logon(connection, logon, steam_id, token).await
 }
 
 /// Build the client logon message.
 ///
 /// Private IP doubles as logon ID.
-fn logon_message(account: Option<&str>, refresh_token: &str, logon_id: u32) -> CMsgClientLogon {
+fn logon_message(
+    account: Option<&str>,
+    refresh_token: &str,
+    logon_id: u32,
+    os: Os,
+) -> CMsgClientLogon {
     let mut ip = CMsgIPAddress::new();
     ip.set_v4(logon_id);
 
     CMsgClientLogon {
         protocol_version: Some(65580),
-        client_os_type: Some(i32::from(Os::default()).cast_unsigned()),
+        client_os_type: Some(i32::from(os).cast_unsigned()),
         account_name: account.map(String::from),
         supports_rate_limit_response: Some(false),
         obfuscated_private_ip: MessageField::some(ip),
@@ -347,13 +353,26 @@ mod logon_id_tests {
 
     #[test]
     fn logon_id_is_sent_as_private_ip() {
-        let logon = logon_message(Some("user"), "token", 0xDEAD_BEEF);
+        let logon = logon_message(Some("user"), "token", 0xDEAD_BEEF, Os::default());
         assert_eq!(logon.obfuscated_private_ip.v4(), 0xDEAD_BEEF);
     }
 
     #[test]
+    fn logon_uses_the_given_os() {
+        for (os, code) in [
+            (Os::Web, -700),
+            (Os::Linux, -203),
+            (Os::MacOs, -102),
+            (Os::Windows, 0),
+        ] {
+            let logon = logon_message(None, "token", 0, os);
+            assert_eq!(logon.client_os_type().cast_signed(), code);
+        }
+    }
+
+    #[test]
     fn default_logon_id_stays_zero() {
-        let logon = logon_message(None, "token", 0);
+        let logon = logon_message(None, "token", 0, Os::default());
         assert_eq!(logon.obfuscated_private_ip.v4(), 0);
         assert!(logon.account_name.is_none());
         assert_eq!(logon.access_token(), "token");
