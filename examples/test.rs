@@ -1,6 +1,6 @@
 use std::error::Error;
 use steam_vent::{Connection, ConnectionTrait, ServerList};
-use steam_vent_proto::steammessages_gameservers_steamclient::CGameServers_GetServerList_Request;
+use steam_vent_proto::steammessages_gameservers_steamclient::CGameServers_GetServerSteamIDsByIP_Request;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -11,17 +11,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     println!("requesting servers");
 
-    let mut req = CGameServers_GetServerList_Request::new();
-    req.set_limit(16);
-    req.set_filter(r"\appid\440".into());
-    let some_tf2_servers = connection.service_method(req).await?;
-    for server in some_tf2_servers.servers {
-        println!(
-            "{}({}) playing {}",
-            String::from_utf8_lossy(server.name()),
-            server.addr(),
-            server.map()
-        );
+    let mut req = CGameServers_GetServerSteamIDsByIP_Request::new();
+    req.server_ips.push("127.0.0.1:27015".into());
+    let found = connection.service_method(req).await?;
+    for server in found.servers {
+        println!("{} is {}", server.addr(), server.steamid());
     }
 
     Ok(())
