@@ -90,7 +90,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "aurelia-steam-vent"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "another-steam-totp",
  "async-stream",
@@ -159,9 +159,9 @@ dependencies = [
 
 [[package]]
 name = "aurelia-steam-vent-proto"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "215d52d899afaf0b206fdc5aed2dfda7de2c61d46a2f6083ac5f1d61c4a37d20"
+checksum = "b6fd08de45a2946c3288aecac153f6a89d46cde5e645e0bc8adfe2c5d83f357e"
 dependencies = [
  "aurelia-steam-vent-proto-common",
  "aurelia-steam-vent-proto-steam",
@@ -169,18 +169,18 @@ dependencies = [
 
 [[package]]
 name = "aurelia-steam-vent-proto-common"
-version = "0.6.0"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85c5392640035360a7b236104ebb58a91933c079a4b050d82314bbed45d95d97"
+checksum = "0fad686e3b95a4c97a9cf0a74a530d64678485adb32dfefa058551a1373ce9cc"
 dependencies = [
  "protobuf",
 ]
 
 [[package]]
 name = "aurelia-steam-vent-proto-steam"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "692f1d3706ee867c826a71d8f449482b44d82248bdc7432414ae4cb133f30ff6"
+checksum = "a0802f5551edef1b58c8e2c78f008cca103f565e776211a7b729c2f00fdbbc3b"
 dependencies = [
  "aurelia-steam-vent-proto-common",
 ]

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Breaking: built on `aurelia-steam-vent-proto` 0.7, which follows Steam's
+  current protobufs. Messages and fields Steam dropped are gone, such as
+  `CGameServers_GetServerList_Request`.
+
 ## 0.7.1
 
 - `Connection::anonymous` and `anonymous_server` work again. They failed with
